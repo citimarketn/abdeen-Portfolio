@@ -110,7 +110,9 @@ export const verificationTokens = pgTable("verification_tokens", {
   identifier: varchar("identifier", { length: 255 }).notNull(),
   token: varchar("token", { length: 255 }).notNull().unique(),
   expires: timestamp("expires", { mode: "date" }).notNull(),
-});
+}, (table) => ({
+  pk: primaryKey({ columns: [table.identifier, table.token] }),
+}));
 
 export const authenticators = pgTable("authenticators", {
   credentialID: varchar("credential_id", { length: 255 }).notNull().unique(),
