@@ -1,9 +1,10 @@
 "use client";
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { LayoutDashboard, Mail } from "lucide-react";
+import { LayoutDashboard } from "lucide-react";
 
-export default function LoginPage() {
+function LoginForm() {
   const searchParams = useSearchParams();
   const error = searchParams.get("error");
 
@@ -63,5 +64,13 @@ export default function LoginPage() {
         </a>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center" style={{ background: "linear-gradient(135deg,#0f2a5c,#070d1f)" }}><div className="animate-pulse text-white text-xl">جاري التحميل...</div></div>}>
+      <LoginForm />
+    </Suspense>
   );
 }
