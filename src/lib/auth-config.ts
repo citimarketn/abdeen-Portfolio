@@ -4,7 +4,6 @@ import Google from "next-auth/providers/google";
 import { db } from "@/db";
 import { users, accounts, sessions, verificationTokens, authenticators } from "@/db/schema";
 
-export const OWNER_UID = "B5wfm0vbc8fU1uNeKjK67Ai1prs1";
 export const OWNER_EMAIL = process.env.OWNER_EMAIL || "";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({

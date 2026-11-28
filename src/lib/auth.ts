@@ -2,19 +2,18 @@ import { auth } from "@/lib/auth-config";
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 
-export const OWNER_UID = "B5wfm0vbc8fU1uNeKjK67Ai1prs1";
 export const OWNER_EMAIL = process.env.OWNER_EMAIL || "";
 
 /**
  * Check if the current session belongs to the owner
- * This verifies both the UID and email match the owner
+ * This verifies the email matches the owner
  */
 export async function isOwner(): Promise<boolean> {
   const session = await auth();
-  if (!session?.user?.id || !session?.user?.email) {
+  if (!session?.user?.email) {
     return false;
   }
-  return session.user.id === OWNER_UID && session.user.email === OWNER_EMAIL;
+  return session.user.email === OWNER_EMAIL;
 }
 
 /**
@@ -39,17 +38,17 @@ export async function getSession() {
 export async function requireAdminAuth(): Promise<{ user: { id: string; email: string } }> {
   const session = await auth();
 
-  if (!session?.user?.id || !session?.user?.email) {
+  if (!session?.user?.email) {
     throw new Error("UNAUTHORIZED: No valid session");
   }
 
-  if (session.user.id !== OWNER_UID || session.user.email !== OWNER_EMAIL) {
+  if (session.user.email !== OWNER_EMAIL) {
     throw new Error("FORBIDDEN: Admin access restricted to owner only");
   }
 
   return {
     user: {
-      id: session.user.id,
+      id: session.user.id || "",
       email: session.user.email,
     },
   };
@@ -84,6 +83,6 @@ export function withAdminAuth<T extends any[]>(
  * Uses the session from useSession hook
  */
 export function isOwnerClient(session: any): boolean {
-  if (!session?.user?.id || !session?.user?.email) return false;
-  return session.user.id === OWNER_UID && session.user.email === OWNER_EMAIL;
+  if (!session?.user?.email) return false;
+  return session.user.email === OWNER_EMAIL;
 }

@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth-config";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { strictRateLimiter, moderateRateLimiter } from "@/lib/rate-limiter";
-import { OWNER_UID, OWNER_EMAIL } from "@/lib/auth";
+import { OWNER_EMAIL } from "@/lib/auth";
 
 // Force Node.js runtime for database access (DrizzleAdapter requires Node.js)
 export const runtime = "nodejs";
@@ -27,8 +27,8 @@ export async function middleware(request: NextRequest) {
     // Allow access to login page
     if (request.nextUrl.pathname === "/admin/login") {
       // If already authenticated and is owner, redirect to admin
-      if (session?.user?.id && session?.user?.email) {
-        if (session.user.id === OWNER_UID && session.user.email === OWNER_EMAIL) {
+      if (session?.user?.email) {
+        if (session.user.email === OWNER_EMAIL) {
           return NextResponse.redirect(new URL("/admin", request.url));
         }
       }
@@ -36,12 +36,12 @@ export async function middleware(request: NextRequest) {
     }
 
     // Check authentication for all other admin routes
-    if (!session?.user?.id || !session?.user?.email) {
+    if (!session?.user?.email) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }
 
     // Verify owner
-    if (session.user.id !== OWNER_UID || session.user.email !== OWNER_EMAIL) {
+    if (session.user.email !== OWNER_EMAIL) {
       return NextResponse.redirect(new URL("/admin/login?error=unauthorized", request.url));
     }
   }
