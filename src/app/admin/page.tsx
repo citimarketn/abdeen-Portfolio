@@ -5,6 +5,14 @@ import AdminPanel from "@/components/AdminPanel";
 
 export const dynamic = "force-dynamic";
 
+// Prevent indexing of admin panel
+export const metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 export default async function AdminPage() {
   const session = await auth();
 

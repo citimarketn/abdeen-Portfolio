@@ -1,20 +1,20 @@
 import { auth } from "@/lib/auth-config";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { strictRateLimiter, moderateRateLimiter } from "@/lib/rate-limiter";
+import { strictRateLimiter, strictRateLimiterWithRedirect, moderateRateLimiter } from "@/lib/rate-limiter";
 import { OWNER_EMAIL } from "@/lib/auth";
 
 // Force Node.js runtime for database access (DrizzleAdapter requires Node.js)
 export const runtime = "nodejs";
 
 export async function middleware(request: NextRequest) {
-  // Apply strict rate limiting to auth endpoints
+  // Apply strict rate limiting to auth endpoints with redirect to login page (better UX)
   if (request.nextUrl.pathname.startsWith("/api/auth/")) {
-    const rateLimitResponse = strictRateLimiter(request);
+    const rateLimitResponse = strictRateLimiterWithRedirect(request);
     if (rateLimitResponse) return rateLimitResponse;
   }
 
-  // Apply moderate rate limiting to API routes
+  // Apply moderate rate limiting to API routes (returns JSON for API consumers)
   if (request.nextUrl.pathname.startsWith("/api/")) {
     const rateLimitResponse = moderateRateLimiter(request);
     if (rateLimitResponse) return rateLimitResponse;

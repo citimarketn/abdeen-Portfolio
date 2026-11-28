@@ -102,12 +102,50 @@ export function createRateLimiter(config: Partial<RateLimitConfig> = {}) {
 
 /**
  * Strict rate limiter for sensitive operations (login, mutations)
+ * More lenient for legitimate use while still protecting against brute force
  */
 export const strictRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  maxRequests: 5, // 5 requests per 15 minutes
+  maxRequests: 15, // Increased from 5 to 15 requests per 15 minutes for legitimate use
   message: "عدد محاولات تسجيل الدخول تجاوز الحد المسموح. يرجى الانتظار 15 دقيقة.",
 });
+
+/**
+ * Create rate limiter that redirects to login page with error instead of returning JSON
+ * This provides a better UX for browser-based auth flows
+ */
+export function createRateLimiterWithRedirect(
+  config: Partial<RateLimitConfig> = {},
+  redirectUrl: string = "/admin/login"
+) {
+  return function rateLimiter(req: NextRequest): NextResponse | null {
+    const result = checkRateLimit(req, config);
+
+    const headers = new Headers();
+    headers.set("X-RateLimit-Limit", config.maxRequests?.toString() || DEFAULT_CONFIG.maxRequests.toString());
+    headers.set("X-RateLimit-Remaining", result.remaining.toString());
+    headers.set("X-RateLimit-Reset", Math.ceil(result.resetTime / 1000).toString());
+
+    if (!result.allowed) {
+      // Redirect to login page with rate limit error instead of returning raw JSON
+      const url = new URL(redirectUrl, req.url);
+      url.searchParams.set("error", "rate_limited");
+      url.searchParams.set("retry_after", Math.ceil((result.resetTime - Date.now()) / 1000 / 60).toString());
+      return NextResponse.redirect(url, { headers });
+    }
+
+    return null; // Continue to handler
+  };
+}
+
+/**
+ * Strict rate limiter with redirect for auth endpoints (better UX)
+ */
+export const strictRateLimiterWithRedirect = createRateLimiterWithRedirect({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  maxRequests: 15, // 15 requests per 15 minutes
+  message: "عدد محاولات تسجيل الدخول تجاوز الحد المسموح. يرجى الانتظار 15 دقيقة.",
+}, "/admin/login");
 
 /**
  * Moderate rate limiter for API reads

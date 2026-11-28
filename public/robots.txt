@@ -1,0 +1,10 @@
+# Robots.txt for abdeen-portfolio
+User-agent: *
+Disallow: /admin/
+Disallow: /api/admin/
+
+# Allow all other paths
+Allow: /
+
+# Sitemap (if you have one)
+# Sitemap: https://yourdomain.com/sitemap.xml

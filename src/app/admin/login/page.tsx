@@ -9,6 +9,7 @@ import { LayoutDashboard } from "lucide-react";
 function LoginForm() {
   const searchParams = useSearchParams();
   const error = searchParams.get("error");
+  const retryAfter = searchParams.get("retry_after");
 
   const handleGoogleSignIn = () => {
     signIn("google", { callbackUrl: "/admin" });
@@ -26,6 +27,14 @@ function LoginForm() {
         {error === "unauthorized" && (
           <div className="mt-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-semibold text-sm text-center">
             هذا الحساب غير مصرح له بالوصول. الدخول متاح للمالك فقط.
+          </div>
+        )}
+
+        {error === "rate_limited" && (
+          <div className="mt-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 font-semibold text-sm text-center">
+            <p className="font-bold">تم تجاوز عدد محاولات تسجيل الدخول المسموح بها.</p>
+            <p className="mt-1">يرجى الانتظار <span className="font-mono">{retryAfter || "15"}</span> دقيقة قبل المحاولة مرة أخرى.</p>
+            <p className="mt-2 text-xs text-amber-600">هذا الإجراء يحمي حسابك من محاولات التخمين العشوائي.</p>
           </div>
         )}
 
