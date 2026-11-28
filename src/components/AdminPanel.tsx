@@ -7,6 +7,7 @@ import {
   Link2, Palette, Eye, EyeOff, Settings, Save, LogOut, X, ArrowUp, ArrowDown, Trash2,
   Download, Copy, Check, Mail, Home, Sparkles, Layers, MessageSquare, Shield
 } from "lucide-react";
+import Link from "next/link";
 
 const TABS = [
   { id: "overview", label: "نظرة عامة", icon: LayoutDashboard },
@@ -121,7 +122,7 @@ export default function AdminPanel() {
           <div><h1 className="font-black text-lg leading-none">لوحة التحكم</h1><p className="text-xs text-slate-400 font-bold mt-1">{s.profile_name} — إدارة البورتفوليو</p></div>
         </div>
         <div className="flex items-center gap-2">
-          <a href="/" className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full border-2 border-slate-200 font-bold text-sm hover:bg-slate-50"><Home size={16} /> معاينة الموقع</a>
+          <Link href="/" className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full border-2 border-slate-200 font-bold text-sm hover:bg-slate-50"><Home size={16} /> معاينة الموقع</Link>
           <button onClick={logout} className="px-4 py-2.5 rounded-full border-2 border-slate-200 font-bold text-sm hover:bg-slate-50 inline-flex items-center gap-2"><LogOut size={16} /> خروج</button>
           <button onClick={save} disabled={saving} className="px-5 py-2.5 rounded-full text-white font-black text-sm inline-flex items-center gap-2 disabled:opacity-50" style={{ background: "linear-gradient(120deg,#0f2a5c,#0ea5a4)" }}><Save size={17} /> {saving ? "جارٍ الحفظ..." : saved ? "تم الحفظ ✓" : "حفظ ونشر"}</button>
         </div>

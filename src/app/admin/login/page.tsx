@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
+import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
 
 function LoginForm() {
@@ -60,9 +61,9 @@ function LoginForm() {
         <p className="text-center text-xs text-slate-400 mt-5 font-semibold">
           الدخول مسموح فقط لحساب المالك المعتمد (<span className="font-mono" dir="ltr">{process.env.OWNER_EMAIL || "owner@example.com"}</span>)
         </p>
-        <a href="/" className="block text-center mt-3 font-bold text-sm" style={{ color: "#0ea5a4" }}>
+        <Link href="/" className="block text-center mt-3 font-bold text-sm" style={{ color: "#0ea5a4" }}>
           ← العودة إلى الموقع
-        </a>
+        </Link>
       </div>
     </div>
   );

@@ -1,7 +1,11 @@
 import { auth } from "@/lib/auth-config";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { strictRateLimiter } from "@/lib/rate-limiter";
+import { strictRateLimiter, moderateRateLimiter } from "@/lib/rate-limiter";
+import { OWNER_UID, OWNER_EMAIL } from "@/lib/auth";
+
+// Force Node.js runtime for database access (DrizzleAdapter requires Node.js)
+export const runtime = "nodejs";
 
 export async function middleware(request: NextRequest) {
   // Apply strict rate limiting to auth endpoints
@@ -12,7 +16,6 @@ export async function middleware(request: NextRequest) {
 
   // Apply moderate rate limiting to API routes
   if (request.nextUrl.pathname.startsWith("/api/")) {
-    const { moderateRateLimiter } = await import("@/lib/rate-limiter");
     const rateLimitResponse = moderateRateLimiter(request);
     if (rateLimitResponse) return rateLimitResponse;
   }
@@ -25,7 +28,6 @@ export async function middleware(request: NextRequest) {
     if (request.nextUrl.pathname === "/admin/login") {
       // If already authenticated and is owner, redirect to admin
       if (session?.user?.id && session?.user?.email) {
-        const { OWNER_UID, OWNER_EMAIL } = await import("@/lib/auth");
         if (session.user.id === OWNER_UID && session.user.email === OWNER_EMAIL) {
           return NextResponse.redirect(new URL("/admin", request.url));
         }
@@ -39,7 +41,6 @@ export async function middleware(request: NextRequest) {
     }
 
     // Verify owner
-    const { OWNER_UID, OWNER_EMAIL } = await import("@/lib/auth");
     if (session.user.id !== OWNER_UID || session.user.email !== OWNER_EMAIL) {
       return NextResponse.redirect(new URL("/admin/login?error=unauthorized", request.url));
     }
