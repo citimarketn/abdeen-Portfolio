@@ -8,14 +8,13 @@ import { OWNER_EMAIL } from "@/lib/auth";
 export const runtime = "nodejs";
 
 export async function middleware(request: NextRequest) {
-  // Apply strict rate limiting to auth endpoints with redirect to login page (better UX)
-  if (request.nextUrl.pathname.startsWith("/api/auth/")) {
-    const rateLimitResponse = strictRateLimiterWithRedirect(request);
-    if (rateLimitResponse) return rateLimitResponse;
-  }
+  // EXCLUDE ALL /api/auth/* routes from rate limiting to prevent CallbackRouteError
+  // NextAuth uses various internal routes during OAuth flow that must not be rate limited
+  const isAuthRoute = request.nextUrl.pathname.startsWith("/api/auth/");
 
   // Apply moderate rate limiting to API routes (returns JSON for API consumers)
-  if (request.nextUrl.pathname.startsWith("/api/")) {
+  // EXCLUDE all /api/auth/* routes from rate limiting
+  if (request.nextUrl.pathname.startsWith("/api/") && !isAuthRoute) {
     const rateLimitResponse = moderateRateLimiter(request);
     if (rateLimitResponse) return rateLimitResponse;
   }

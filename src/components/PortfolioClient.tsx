@@ -39,7 +39,7 @@ function useReveal() {
   return ref;
 }
 
-export default function PortfolioClient({ data }: { data: any }) {
+export default function PortfolioClient({ data, isOwner }: { data: any; isOwner: boolean }) {
   const s = data.settings;
   const sections = [...data.sections].sort((a: any, b: any) => a.order - b.order).filter((x: any) => x.visible);
   const [dark, setDark] = useState(s.theme_dark === "true");
@@ -294,14 +294,18 @@ export default function PortfolioClient({ data }: { data: any }) {
           </nav>
           <div className="flex items-center gap-2">
             <button onClick={() => setDark(!dark)} className="w-11 h-11 rounded-full glass flex items-center justify-center hover:scale-105 transition">{dark ? <Sun size={20} /> : <Moon size={20} />}</button>
-            <a href="/admin" className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-white font-bold text-sm hover:opacity-90 transition" style={{ background: "var(--primary)" }}><LayoutDashboard size={17} /> لوحة التحكم</a>
+            {isOwner && (
+              <a href="/admin" className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-white font-bold text-sm hover:opacity-90 transition" style={{ background: "var(--primary)" }}><LayoutDashboard size={17} /> لوحة التحكم</a>
+            )}
             <button onClick={() => setMenuOpen(!menuOpen)} className="lg:hidden w-11 h-11 rounded-full glass flex items-center justify-center">{menuOpen ? <X /> : <Menu />}</button>
           </div>
         </div>
         {menuOpen && (
           <nav className="lg:hidden glass px-5 py-4 flex flex-col gap-3 font-bold border-t">
             {navSections.map((x: any) => <a key={x.id} href={`#${x.id}`} onClick={() => setMenuOpen(false)}>{x.title}</a>)}
-            <a href="/admin" className="text-white text-center py-2.5 rounded-xl" style={{ background: "var(--primary)" }}>لوحة التحكم</a>
+            {isOwner && (
+              <a href="/admin" className="text-white text-center py-2.5 rounded-xl" style={{ background: "var(--primary)" }}>لوحة التحكم</a>
+            )}
           </nav>
         )}
         <div className="h-[3px]" style={{ background: "linear-gradient(90deg, #ce1126, #fff, #000)", opacity: .9 }} />
